@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>完勝數學 QR 查詢</title>
+<meta name="claude:search" content="輸入書上的頁碼與題號,直接開啟《完勝 數學》教師用書該題 QR Code 對應的解析連結。可瀏覽每頁所有題目的連結,也列出封面與封底的電子書連結。類似書籍題目快速查詢工具。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 版面:單欄工具,上方輸入、下方結果與該頁題目清單 */
+:root{--bg:#f3f6f1;--panel:#ffffff;--fg:#1d2a22;--muted:#5d6b62;--line:#d5ddd3;--accent:#1f7a4d;--accent-fg:#ffffff;--warn:#a4571a;--chip:#e8efe6;
+--font-ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--font-num:"Space Grotesk","Noto Sans TC",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--panel:#1b2620;--fg:#e6efe8;--muted:#9bada3;--line:#2d3b33;--accent:#5cc98f;--accent-fg:#0d1a12;--warn:#e0a064;--chip:#25332b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a15;--panel:#1b2620;--fg:#e6efe8;--muted:#9bada3;--line:#2d3b33;--accent:#5cc98f;--accent-fg:#0d1a12;--warn:#e0a064;--chip:#25332b;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:16px;line-height:1.55;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:1.5rem;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.9rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+form{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.field{flex:1 1 140px;min-width:0;display:flex;flex-direction:column;gap:4px}
+label,.lab{font-size:.85rem;color:var(--muted);letter-spacing:.04em}
+input[type=text]{width:100%;font:600 1.6rem var(--font-num);padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.step{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.step button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--fg);font:600 1rem var(--font-num);cursor:pointer}
+.step button:active{background:var(--accent);color:var(--accent-fg)}
+.seg{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem}
+.seg label{color:var(--fg);letter-spacing:0;display:flex;gap:6px;align-items:center}
+button.go,a.go{display:inline-flex;justify-content:center;align-items:center;min-height:48px;padding:0 20px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-fg);font:600 1.05rem var(--font-ui);cursor:pointer;text-decoration:none}
+.result{display:flex;flex-direction:column;gap:10px}
+.result .big{font:600 1.1rem var(--font-ui)}
+.url{font:.85rem ui-monospace,monospace;word-break:break-all;color:var(--muted)}
+.warn{color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips a{min-width:48px;text-align:center;padding:8px 12px;border-radius:8px;background:var(--chip);color:var(--fg);text-decoration:none;font:600 1rem var(--font-num);border:1px solid var(--line)}
+.chips a.empty{opacity:.5;pointer-events:none}
+.chips a.sel{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+h2{font-size:1rem;margin:0 0 10px}
+.other a{color:var(--accent)}
+.other li{margin-bottom:4px;word-break:break-all}
+</style>
+<main>
+<header><h1>完勝數學 QR 查詢</h1><p class="sub">輸入書上的頁碼與題號,直接開啟該題的解析連結。</p></header>
+<section class="panel"><form id="f" autocomplete="off">
+<div class="row">
+<div class="field"><label for="pg">頁碼</label><input id="pg" type="text" inputmode="numeric" placeholder="8"><div class="step"><button type="button" data-d="-10">-10</button><button type="button" data-d="-1">-1</button><button type="button" data-d="1">+1</button><button type="button" data-d="10">+10</button></div></div>
+<div class="field"><label for="qn">題號</label><input id="qn" type="text" inputmode="numeric" placeholder="24"></div>
+</div>
+<div class="seg" role="radiogroup" aria-label="頁碼類型"><span class="lab">頁碼類型</span>
+<label><input type="radio" name="mode" value="book" checked>書上頁碼(頁面下方數字)</label>
+<label><input type="radio" name="mode" value="pdf">PDF 檔第幾頁</label></div>
+<button class="go" type="submit">查詢</button>
+</form></section>
+<section id="out" class="panel result" aria-live="polite"></section>
+<section class="panel other"><h2>封面與封底連結</h2><ul id="other"></ul></section>
+</main>
+<script>
+const D={"base":"http://review.nani.com.tw/?Code=","data":{"4":{"1":"9LMSIUJ9","2":"2VNM9AKE","3":"G5S2W4Y2","5":"KSD67VAF","6":"DVD14C4A","4":"DNE8OXNM"},"5":{"12":"EW4F9H0A","10":"AGKMNEOM","8":"4WCTU6L6","11":"RA1BD9NA","9":"19MH8FJ7","7":"7STEWV0W"},"6":{"13":"J1QW6UGP","14":"48WY1VAR","15":"5F3YPBT2","16":"U60AAJ5I","17":"E16EUVM0","18":"TPK5L82M"},"7":{"19":"QVN4RP5M","22":"HOUS6JHU","23":"ICVMEMGR","21":"SXT9XJ34","20":"KP58QJ2M"},"8":{"24":"6NAYVUOY","25":"GS3TG3T9","2":"S462C0CF","1":"PRJ23VIH"},"9":{"3":"6LP8BEJ7","5":"UYPD1UJR","6":"R2VS5AK6","4":"CJUBCEKG"},"10":{"7":"A369MWX6","8":"9CUTKRVM","9":"M38LW6O1"},"11":{"11":"CIYYW3DD","12":"4D8XSERM","13":"WY16Y0IQ","10":"ROS9QNMP"},"12":{"14":"HO1JHMYM","16":"GGXLREO8","15":"73T4W2TP"},"13":{"18":"1RLG0KDI","19":"6JLIMK0A","17":"641G3MAL","題組":""},"14":{"20":"A4O0YCFC","22":"QX5VT40I","23":"6UIQ8N11","21":"5WCTT8AA"},"15":{"1":"IYO6HWQA","3":"0114UABI","4":"PEB5NPSD","5":"QHM8U43J","6":"78ELWKUV","7":"TDLVDHMT","8":"7WL1AMBD","2":"SHCNM8U1"},"16":{"9":"WI7X1EG5","10":"U2C7CR59","11":"BYFWT2QH","13":"XUP64BO5","15":"6S2JH1X3","16":"F7RGM5P6","14":"RQB0AB8S","12":"1SFW7NVE"},"17":{"17":"AHOYFBS0","18":"GDRCVQSH","19":"1LF5R469","20":"95DNRJ82","1":"IR22Y9RW"},"18":{"2":"8W6KO8H4","3":"QPQ6RHKQ","4":"DX40FABF","5":"JXQP66TC"},"19":{"7":"VW1JTXNV","8":"QI4RDPNO","9":"U9PKLFHN","1":"O4HO26CW","6":"I16MQMO6"},"20":{"3":"9Q6SNEN3","4":"1F6OGUW5","2":"39H9C6R4"},"21":{"5":"V2MGP52G","7":"SOU9PEV0","8":"FE5GMBN7","9":"PB6F3FEA","6":"FG5EM4WN"},"22":{"1":"8DWT1RRV","3":"RTQ7XUV6","4":"YEYJKD3C","5":"9OAUW5KN","2":"TDXDJUC2"},"23":{"6":"NLVHE94X","7":"BUN43LIT","8":"OQY1RNR1","9":"S8QDKHLG","10":"OVOULNTF"},"24":{"11":"P8F1SJVA","13":"P1T1BL40","14":"DCLQ4OH8","12":"8VFJ3Y58"},"25":{"15":"AOBP2TKR","16":"H9U64JSX","17":"BKSQ0XCE"},"26":{"18":"P5206CH3","19":"DOS0OPYY","21":"FOX0AMX8","20":"PHMPA7RJ"},"27":{"23":"L7UIRC1O","24":"C5N4NTBM","22":"0YP04G0D"},"28":{"1":"TOS1N8TD","3":"LWUPJEVS","2":"W6X1XCS8"},"29":{"4":"7C6IG3VF","5":"MW3XT9KD"},"30":{"6":"AM1I903N","7":"LA676Q3I","8":"C0EOCN6S","9":"IO2YWK66"},"31":{"11":"F13G454H","12":"1L7BDHOM","10":"2UQG8HY5"},"32":{"15":"0L3RTIXJ","13":"P9RN64UU","14":"0HXFN34K"},"33":{"16":"VQK31671","17":"K5GO4V4Q","18":"C0QCKTXP"},"34":{"20":"9H0RR0WS","19":"8Y0TWW2S","21":"PW3EM972"},"35":{"23":"MHX0C53S","22":"N3XNDOKF"},"36":{"26":"7D2RBNYD","24":"9D5EC34L","25":"1IOPYIL1"},"37":{"27":"9N8SGK39","28":"SYTC7JQV"},"38":{"29":"UH77WQUX","30":"QM1NN21N"},"39":{"31":"AGV0YIG1","32":"6QBY0J1Q"},"40":{"33":"28KJMWY4"},"41":{"34":"FR86BLOD"},"42":{"36":"8Y9E6K9I","35":"U65SLW8B","37":"7HBNF90G"},"43":{"1":"0RSQX6DS","4":"GHE1GRL2","5":"1LR9IAQR","6":"CRURKIUD","3":"CXUJITHD","2":"SKG7S523"},"44":{"7":"1CTL0JCB","10":"SCRLYX3C","11":"7WOQYP78","8":"68GN0JKR","9":"5C4A5YB6"},"45":{"13":"SP7ULJ5I","14":"RDK5C61L","16":"X6CO8LDA","12":"3I4P0YSF","15":"D7NC6K90"},"46":{"18":"9D1XTH6T","19":"FGQPCK0T","17":"AQ7DBL9U","1":"9CAORUIK"},"47":{"2":"5WPH22H8","3":"F7NSK2Q6","4":"QYYHWSI9"},"48":{"6":"2QK2XEDY","7":"SS10Q4MI","8":"SV73CO6P","5":"LSOCLK12"},"49":{"9":"EXT356NN","11":"FWYTNRI8","10":"NH0W0MXO","12":"IQ7AQCMV"},"50":{"14":"DSWHR0LR","15":"IX270MX7","13":"SA18M25R"},"51":{"17":"R9R7UC6H","18":"A270YEGM","19":"714RG4UO","16":"3JXYBGDQ"},"52":{"20":"BVX2CJW9","21":"9FDDYXA1","22":"CYTD56DS","23":"78T6W9YU"},"53":{"24":"YQEU7B7C","25":"GPCDM80O","26":"YDYP1GCM"},"54":{"1":"QKHXAJBV","2":"QTQ899UY","3":"EJ6940EO","4":"EIL3VDKB"},"55":{"6":"1F7U0L7X","7":"8NUGRDOE","5":"JGGL41Y2"},"56":{"8":"LRDHPXOM","9":"M4IDERNS","10":"3GFT0LYD","11":"20EB6LVW","12":"LRPNCW18"},"57":{"13":"3ALDS1Q9","14":"P5RRC3RD","15":"63SANF3C"},"58":{"17":"R4KDCPAN","18":"LYI8SYMV","19":"RWWDC4IW","16":"RXGJHP16"},"59":{"20":"J2QPOOAL","1":"2RCBN18M","2":"A878GK9C"},"60":{"3":"1HRAK8C5","4":"9338893G","5":"JO8362AY"},"61":{"7":"X9443QHT","8":"HIRJ2YXY","6":"NR17E06M"},"62":{"10":"54YUDSSD","11":"0E303PLG","9":"LR6PFAAR"},"63":{"14":"LJRBWY47","12":"AIXRP998","13":"PICBLOM0"},"64":{"15":"G14TLG9M","16":"PXS11YUQ","17":"J9VVLOOY"},"65":{"18":"YJ2XI26Q"},"66":{"20":"P7ILQIOY","21":"UJVVAGYT","19":"JRSRLPFQ"},"67":{"1":"Y6N1Q4J6","2":"FYUJ7YR0","3":"AAQUH4UH"},"68":{"4":"MIESE9DJ","6":"7PFTFTLB","5":"0HNVO987"},"69":{"7":"SW9RJJIW","9":"TEMTPHK5","8":"O4PB95LA"},"70":{"10":"FQ87NQCO"},"71":{"2":"WW8XR83I","3":"6TUHUAKG","1":"8IGS3V4G"},"72":{"4":"2B0XINRC","5":"M6OB5J16"},"73":{"6":"3KKBCRGD","7":"KL6N53LY"},"74":{"9":"PBUX6XVJ","8":"J3I5QRBN"},"75":{"10":"QBU731Q1"},"76":{"12":"GVTGJNKW","11":"86TS1BH6"},"77":{"13":"GHV80LF8"},"78":{"1":"H4JH1USA","2":"BQF1D8VS","14":"OND8UCIF"},"79":{"3":"PPNSIVJW","1":"4F63WO8O"},"80":{"3":"P2J3I4NN","4":"UCP9AI9X","2":"VIRQONC1"},"81":{"5":"3FCIT0UT","6":"XL4BAD0C"},"82":{"7":"F19MX1D0"},"83":{"8":"ITTQX8WP"},"84":{"9":"REL3BXYY","10":"S8VIT0VH","12":"JA49OFAN","11":"209EICHG"},"85":{"15":"X981Y1BM","14":"F6H4QBWK","13":"XFK2DD7Q"},"86":{"16":"UVCKK1QR","17":"H72G5VBB"},"87":{"18":"BNDIJKDQ","19":"UJCKW2C5","20":"V1X8REIW"},"88":{"22":"YOP53E7C","23":"HK4C8P5Q","21":"616LCT24"},"89":{"1":"KV160BHH","2":"H06VLY2V","3":"P8LVW98S"},"90":{"5":"ETVKQSQK","4":"PLJYITNW"},"91":{"6":"0NOTV5N4","7":"T0CFI92T","8":"DPQ15TDT"},"92":{"9":"7O03TV16","10":"DMF3BL4F","11":"S3GJS5I8"},"93":{"14":"CCXXLDV3","13":"3SIX7W55","12":"IXH0GH4A"},"94":{"15":"PUVDOO0H","16":"0NFHE9UQ"},"95":{"17":"0A9WRRE3"},"96":{"18":"VG5UB4HO"},"97":{"19":""},"98":{"20":"1NYYX4IU","21":"H2HJVXWK","22":"A86ATCX8"},"99":{"23":"YPTX7PW5","25":"A2WOMDB4","24":"M1MAA06D"},"100":{"26":"QE9IU11R","28":"MV8EN3XD","27":"9Q2EV0C5"},"101":{"30":"L9OV6HR8","31":"CJ3Q9CAW","29":"S71JY6RS"},"102":{"32":"Y7M1LCFV"},"103":{"33":"UR4PHFLF"},"104":{"34":"J4NJ4CIQ","36":"BBAMCN65","37":"SOA6QECX","35":"8369YOMM"},"105":{"38":"85NEEU3V","39":"6HLM9D4B","40":"M976PG67","41":"HVMXG1CY"},"106":{"42":"TJHY35BV","43":"4VLPCSW3"},"107":{"44":"5GEIS23I","46":"BSVDLJAO","45":"1IH9CHBU"},"108":{"48":"FMAWFRBJ","47":"RG1GTG0C"},"109":{"49":"KF0IPAVY","50":"73G8VWD4","51":"GVHWUU7C"},"110":{"52":"SDGYQ19C"},"111":{"1":"8K7D817H","3":"EJCWO5QJ","2":"TRKAB7X8"},"112":{"4":"3I0LI7ST","5":"RIB6VU38","6":"OU6B6WTG"},"113":{"8":"3EQX99HC","7":"3S7FK82P"},"114":{"題組":"3R6SW5H5"},"115":{"題組":"TIFMVFXU"},"116":{"題組":"8RKH5OBY"},"117":{"題組":"WEQU3VN2"},"118":{"題組":"IXYF5TWX"},"119":{"題組":"GNTV1YWS"},"121":{"題組":"F20PQQ1X"}},"other":[[1,"https://trans.nani.com.tw/NaniTeacher/#/Textdata"],[1,"http://video.nani.com.tw/nanisup"],[1,"http://video.nani.com.tw/MJreview01"],[187,"https://trans.nani.com.tw/NaniTeacher/#/Textdata"],[187,"http://video.nani.com.tw/shopnani1953J"]]};
+const $=id=>document.getElementById(id);
+const full=v=>v?(v.indexOf('http')===0?v:D.base+v):'';
+const mode=()=>document.querySelector('input[name=mode]:checked').value;
+function bookPage(){const n=parseInt($('pg').value,10);if(isNaN(n))return null;return mode()==='pdf'?n-2:n}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function show(openIt){
+  const out=$('out'),p=bookPage(),q=$('qn').value.trim();
+  if(p===null){out.innerHTML='<span class="url">請先輸入頁碼。</span>';return}
+  const pageData=D.data[String(p)];
+  if(!pageData){out.innerHTML='<div class="warn big">第 '+esc(p)+' 頁沒有 QR Code。</div><div class="url">有 QR Code 的頁碼範圍為 '+D.min+' 到 '+D.max+' 頁,部分頁面(如章名頁、答案頁)沒有。</div>';return}
+  const keys=Object.keys(pageData).sort((a,b)=>(parseInt(a)||999)-(parseInt(b)||999));
+  let html='',hit=null;
+  if(q){
+    const k=pageData[q]!==undefined?q:null;
+    if(k===null){html+='<div class="warn big">第 '+esc(p)+' 頁找不到第 '+esc(q)+' 題。</div><div class="url">請從下方選擇這頁有的題號。</div>'}
+    else if(!pageData[k]){html+='<div class="warn big">第 '+esc(p)+' 頁第 '+esc(k)+' 題的 QR Code 無法讀取。</div>'}
+    else{hit=full(pageData[k]);html+='<div class="big">第 '+esc(p)+' 頁 · 第 '+esc(k)+' 題</div><div class="url">'+esc(hit)+'</div><a class="go" id="open" href="'+esc(hit)+'" target="_blank" rel="noopener">開啟連結</a>'}
+  }else html+='<div class="url">請輸入題號,或直接點下方題號。</div>';
+  html+='<div><div class="lab" style="margin:6px 0">第 '+esc(p)+' 頁的所有題目</div><div class="chips">'+keys.map(k=>{const u=full(pageData[k]);return '<a href="'+(u?esc(u):'#')+'" target="_blank" rel="noopener" class="'+(u?'':'empty')+(k===q?' sel':'')+'">'+esc(k)+'</a>'}).join('')+'</div></div>';
+  out.innerHTML=html;
+  if(openIt&&hit){const w=window.open(hit,'_blank','noopener');}
+}
+D.min=Math.min(...Object.keys(D.data).map(Number));D.max=Math.max(...Object.keys(D.data).map(Number));
+document.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{const n=parseInt($('pg').value,10)||0;$('pg').value=Math.max(1,n+parseInt(b.dataset.d,10));show(false)}));
+$('f').addEventListener('submit',e=>{e.preventDefault();show(false)});
+['pg','qn'].forEach(i=>$(i).addEventListener('input',()=>show(false)));
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>show(false)));
+$('other').innerHTML=D.other.map(([p,u])=>'<li>'+(p===1?'封面':'封底')+':<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+'</a></li>').join('');
+$('pg').value='8';$('qn').value='24';show(false);
+</script>
+
+</body></html>
